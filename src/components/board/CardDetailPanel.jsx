@@ -1,0 +1,383 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { useBoardStore } from '../../store/boardStore';
+import { useUIStore } from '../../store/uiStore';
+import { useBoardActions } from '../../hooks/useBoardActions';
+
+
+export function CardDetailPanel({ cardId }) {
+  const board = useBoardStore((state) => state.board);
+  const card = board.cards[cardId];
+  const tags = board.tags;
+  const setActiveCardId = useUIStore((state) => state.setActiveCardId);
+  const { editCard, moveCard } = useBoardActions();
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('medium');
+  const [assigneeId, setAssigneeId] = useState('');
+  const [projectId, setProjectId] = useState('');
+  const [selectedTagIds, setSelectedTagIds] = useState([]);
+  const [columnId, setColumnId] = useState('');
+  const [isDirty, setIsDirty] = useState(false);
+  const panelRef = useRef(null);
+
+  useEffect(() => {
+    if (card) {
+      setTitle(card.title);
+      setDescription(card.description);
+      setPriority(card.priority);
+      setAssigneeId(card.assigneeId || '');
+      setProjectId(card.projectId || board.projectOrder?.[0] || '');
+      setSelectedTagIds([...card.tagIds]);
+      setColumnId(card.columnId);
+      setIsDirty(false);
+    }
+  }, [card, board.projectOrder]);
+
+  const handleClose = useCallback(() => setActiveCardId(null), [setActiveCardId]);
+
+  const handleSave = useCallback(() => {
+    if (!card) return;
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) return;
+
+    if (columnId !== card.columnId) {
+      const fromCol = board.columns[card.columnId];
+      if (fromCol) {
+        const fromIdx = fromCol.cardIds.indexOf(cardId);
+        const toCol = board.columns[columnId];
+        const toIdx = toCol ? toCol.cardIds.length : 0;
+        moveCard(cardId, card.columnId, fromIdx >= 0 ? fromIdx : 0, columnId, toIdx);
+      }
+    }
+
+    editCard(cardId, {
+      title: trimmedTitle,
+      description,
+      priority,
+      assigneeId: assigneeId || undefined,
+      projectId: projectId || undefined,
+      tagIds: selectedTagIds,
+    });
+    setIsDirty(false);
+  }, [card, cardId, editCard, moveCard, title, description, priority, assigneeId, projectId, selectedTagIds, columnId, board]);
+
+  const handleSaveAndClose = useCallback(() => {
+    if (isDirty) handleSave();
+    handleClose();
+  }, [isDirty, handleSave, handleClose]);
+
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'Escape') handleSaveAndClose();
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [handleSaveAndClose]);
+
+  // Focus trap
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    function trapFocus(event) {
+      if (event.key !== 'Tab') return;
+      const focusable = panel.querySelectorAll(
+        'button, input, textarea, select, [tabindex]:not([tabindex="-1"])',
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey) {
+        if (document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    }
+    panel.addEventListener('keydown', trapFocus);
+    return () => panel.removeEventListener('keydown', trapFocus);
+  }, []);
+
+  const toggleTag = useCallback((tagId) => {
+    setSelectedTagIds((prev) => {
+      setIsDirty(true);
+      return prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId];
+    });
+  }, []);
+
+  if (!card) return null;
+
+  const tagList = Object.values(tags);
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+        onClick={handleSaveAndClose}
+        aria-hidden="true"
+      />
+
+      <div
+        ref={panelRef}
+        className="fixed bottom-0 left-1/2 z-50 h-[480px] w-full max-w-2xl -translate-x-1/2 rounded-t-modal border border-b-0 border-fs-border-mid bg-fs-elevated shadow-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="card-detail-title-label"
+      >
+        {/* Header */}
+        <div className="flex h-12 items-center justify-between border-b border-fs-border px-4">
+          <span
+            id="card-detail-title-label"
+            className="text-label uppercase tracking-wider text-fs-text-3"
+          >
+            Edit Card
+          </span>
+          <button
+            type="button"
+            className="flex h-7 w-7 items-center justify-center rounded-btn text-fs-text-2 hover:bg-fs-surface hover:text-fs-text-1"
+            aria-label="Close card detail"
+            onClick={handleSaveAndClose}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="flex h-[calc(480px-48px-56px)] flex-col gap-4 overflow-y-auto px-4 py-4">
+          {/* Title */}
+          <div>
+            <label htmlFor="card-detail-title" className="mb-1 block text-label text-fs-text-2">
+              Title
+            </label>
+            <input
+              id="card-detail-title"
+              type="text"
+              className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-body text-fs-text-1 placeholder:text-fs-text-3 focus:border-fs-iris-400 focus:outline-none"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setIsDirty(true);
+              }}
+              placeholder="Card title"
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label
+              htmlFor="card-detail-description"
+              className="mb-1 block text-label text-fs-text-2"
+            >
+              Description
+            </label>
+            <textarea
+              id="card-detail-description"
+              className="min-h-[80px] w-full resize-y rounded-btn border border-fs-border bg-fs-surface px-3 py-2 text-body text-fs-text-1 placeholder:text-fs-text-3 focus:border-fs-iris-400 focus:outline-none"
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setIsDirty(true);
+              }}
+              placeholder="Add a description…"
+            />
+          </div>
+
+          {/* Priority */}
+          <div>
+            <span className="mb-1 block text-label text-fs-text-2">Severity</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Severity selection">
+              {board.severityOrder?.length === 0 && (
+                <span className="text-[12px] text-fs-text-3 italic">No severities configured</span>
+              )}
+              {board.severityOrder?.map((sevId) => {
+                const s = board.severities[sevId];
+                if (!s) return null;
+                const selected = priority === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="h-7 rounded-btn px-3 text-label transition-colors border"
+                    style={
+                      selected
+                        ? { backgroundColor: `${s.color}20`, color: s.color, borderColor: s.color }
+                        : { backgroundColor: 'transparent', color: 'var(--fs-text-2)', borderColor: 'var(--fs-border)' }
+                    }
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setPriority(s.id);
+                      setIsDirty(true);
+                    }}
+                  >
+                    {s.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Assignee */}
+          <div>
+            <label htmlFor="card-detail-assignee" className="mb-1 block text-label text-fs-text-2">
+              Assignee
+            </label>
+            <select
+              id="card-detail-assignee"
+              className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+              value={assigneeId}
+              onChange={(e) => {
+                setAssigneeId(e.target.value);
+                setIsDirty(true);
+              }}
+            >
+              <option value="" className="bg-[#0D0D0D] text-white">Unassigned</option>
+              {board.memberOrder?.map((mid) => {
+                const m = board.members[mid];
+                if (!m) return null;
+                return (
+                  <option key={m.id} value={m.id} className="bg-[#0D0D0D] text-white">
+                    {m.name}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {/* Project */}
+          <div>
+            <label htmlFor="card-detail-project" className="mb-1 block text-label text-fs-text-2">
+              Project
+            </label>
+            <select
+              id="card-detail-project"
+              className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+              value={projectId}
+              onChange={(e) => {
+                setProjectId(e.target.value);
+                setIsDirty(true);
+              }}
+            >
+              {board.projectOrder?.map((pid) => {
+                const p = board.projects[pid];
+                if (!p) return null;
+                return (
+                  <option key={p.id} value={p.id} className="bg-[#0D0D0D] text-white">
+                    {p.name}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {/* Move to Column */}
+          <div>
+            <label htmlFor="card-detail-column" className="mb-1 block text-label text-fs-text-2">
+              Move to Column
+            </label>
+            <select
+              id="card-detail-column"
+              className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+              value={columnId}
+              onChange={(e) => {
+                setColumnId(e.target.value);
+                setIsDirty(true);
+              }}
+            >
+              {board.columnOrder.map((colId) => {
+                const col = board.columns[colId];
+                return (
+                  <option key={colId} value={colId} className="bg-[#0D0D0D] text-white">
+                    {col?.title ?? colId}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {/* Tags */}
+          {tagList.length > 0 && (
+            <div>
+              <span className="mb-1 block text-label text-fs-text-2">Tags</span>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Tag selection">
+                {tagList.map((tag) => {
+                  const selected = selectedTagIds.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      className="rounded-tag border px-3 py-1 text-label transition-opacity"
+                      style={{
+                        color: tag.color,
+                        borderColor: selected ? tag.color : `${tag.color}40`,
+                        backgroundColor: selected ? `${tag.color}20` : `${tag.color}08`,
+                        opacity: selected ? 1 : 0.6,
+                      }}
+                      aria-pressed={selected}
+                      onClick={() => toggleTag(tag.id)}
+                    >
+                      {tag.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Timestamps */}
+          <div className="mt-auto border-t border-fs-border pt-3">
+            <CardTimestamps card={card} />
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex h-14 items-center justify-end gap-3 border-t border-fs-border px-4">
+          <button
+            type="button"
+            className="h-8 rounded-btn border border-fs-border px-4 text-caption text-fs-text-2 hover:border-fs-border-mid hover:text-fs-text-1"
+            onClick={handleClose}
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            className="h-8 rounded-btn bg-fs-iris-400 px-4 text-caption text-white hover:bg-fs-iris-600 disabled:opacity-40"
+            disabled={!isDirty}
+            onClick={handleSaveAndClose}
+          >
+            Save changes
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CardTimestamps({ card }) {
+  return (
+    <div className="flex gap-6">
+      <div>
+        <p className="text-label text-fs-text-3">Created</p>
+        <p className="font-mono text-mono text-fs-text-2">{formatTimestamp(card.createdAt)}</p>
+      </div>
+      <div>
+        <p className="text-label text-fs-text-3">Updated</p>
+        <p className="font-mono text-mono text-fs-text-2">{formatTimestamp(card.updatedAt)}</p>
+      </div>
+    </div>
+  );
+}
+
+function formatTimestamp(ts) {
+  return new Date(ts).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

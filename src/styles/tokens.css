@@ -1,0 +1,64 @@
+:root {
+  /* Premium SaaS Dark Palette */
+  --fs-canvas: #050505;
+  --fs-surface: #101010;
+  --fs-surface-hover: #141414;
+  --fs-elevated: #1A1A1A;
+  --fs-elevated-hover: #222222;
+  --fs-overlay: #1A1A1A;
+  
+  --fs-border: #1F1F1F;
+  --fs-border-mid: #2A2A2A;
+  --fs-border-hi: #333333;
+
+  /* Primary Brand */
+  --fs-iris-400: #14B8A6;
+  --fs-iris-600: #0D9488;
+
+  /* Typography */
+  --fs-text-1: #FFFFFF;
+  --fs-text-2: #A1A1AA;
+  --fs-text-3: #71717A;
+  --fs-text-iris: #14B8A6;
+  
+  /* Status Colors */
+  --fs-success: #22c55e;
+  --fs-warning: #f59e0b;
+  --fs-danger: #EF4444;
+  --fs-danger-bg: rgba(239, 68, 68, 0.08);
+
+  /* Priorities */
+  --fs-urgent: #EF4444;
+  --fs-high: #f59e0b;
+  --fs-medium: #14B8A6;
+  --fs-low: #71717A;
+
+  /* Standard tailwind vars mapped to dark mode */
+  --background: #050505;
+  --foreground: #FFFFFF;
+
+  --card: #1A1A1A;
+  --card-foreground: #FFFFFF;
+
+  --popover: #1A1A1A;
+  --popover-foreground: #FFFFFF;
+
+  --primary: #14B8A6;
+  --primary-foreground: #050505;
+
+  --secondary: #1F1F1F;
+  --secondary-foreground: #FFFFFF;
+
+  --muted: #1F1F1F;
+  --muted-foreground: #A1A1AA;
+
+  --accent: #1F1F1F;
+  --accent-foreground: #FFFFFF;
+
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #1F1F1F;
+  --input: #1F1F1F;
+  --ring: #14B8A6;
+}

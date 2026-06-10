@@ -1,0 +1,64 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* FlowState SaaS Premium Dark Theme */
+    --background: #050505;
+    --foreground: #ffffff;
+
+    --card: #0D0D0D;
+    --card-foreground: #ffffff;
+
+    --popover: #0D0D0D;
+    --popover-foreground: #ffffff;
+
+    --primary: #14B8A6;
+    --primary-foreground: #050505;
+
+    --secondary: #111112;
+    --secondary-foreground: #ffffff;
+
+    --muted: #111112;
+    --muted-foreground: #a1a1aa;
+
+    --accent: #111112;
+    --accent-foreground: #ffffff;
+
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+
+    --border: #1A1A1A;
+    --input: #1A1A1A;
+    --ring: #14B8A6;
+
+    --radius: 0.5rem;
+  }
+
+  html {
+    background: var(--background);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: 'Inter', sans-serif;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
