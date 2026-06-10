@@ -43,6 +43,8 @@ export class AddCardCommand {
       description: this.cardData.description || '',
       tagIds: this.cardData.tagIds || [],
       priority: this.cardData.priority || 'medium',
+      projectId: this.cardData.projectId,
+      assigneeId: this.cardData.assigneeId,
       createdAt: now,
       updatedAt: now,
     };

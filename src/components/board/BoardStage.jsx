@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { CreateCardPanel } from './CreateCardPanel';
 import {
   DndContext,
   DragOverlay,
@@ -32,6 +33,7 @@ function matchesSearch(card, query) {
 export function BoardStage() {
   const board = useBoardStore((state) => state.board);
   const activeCardId = useUIStore((state) => state.activeCardId);
+  const creatingCardOptions = useUIStore((state) => state.creatingCardOptions);
   const filters = useUIStore((state) => state.filters);
   const organizeBy = useUIStore((state) => state.organizeBy);
   const { moveCard, moveColumn, moveProject, moveAssignee, moveSeverity, editCard } = useBoardActions();
@@ -332,6 +334,7 @@ export function BoardStage() {
       </DragOverlay>
 
       {activeCardId && board.cards[activeCardId] && <CardDetailPanel cardId={activeCardId} />}
+      {creatingCardOptions && <CreateCardPanel options={creatingCardOptions} />}
     </DndContext>
   );
 }

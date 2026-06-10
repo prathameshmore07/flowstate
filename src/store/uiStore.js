@@ -18,6 +18,7 @@ export const useUIStore = create()(
       commandPaletteOpen: false,
       activeCardId: null,
       activeColumnId: null,
+      creatingCardOptions: null,
       filters: initialFilters,
       isUndoAnimating: false,
       isRedoAnimating: false,
@@ -71,6 +72,11 @@ export const useUIStore = create()(
       setActiveColumnId: (columnId) =>
         set((state) => {
           state.activeColumnId = columnId;
+        }),
+
+      setCreatingCardOptions: (options) =>
+        set((state) => {
+          state.creatingCardOptions = options;
         }),
 
       setCommandPaletteOpen: (open) =>

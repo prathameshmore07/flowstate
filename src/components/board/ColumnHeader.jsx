@@ -25,6 +25,10 @@ export function ColumnHeader({ column, cardCount, onDeleteColumn, onAddTask, onA
   const isOwnerAssignee = columnType === 'assignee' && board?.members?.[realId]?.role === 'Owner';
 
   useEffect(() => {
+    setDraftColor(column.color || '#14B8A6');
+  }, [column.color]);
+
+  useEffect(() => {
     if (isEditing) inputRef.current?.select();
   }, [isEditing]);
 
@@ -43,13 +47,18 @@ export function ColumnHeader({ column, cardCount, onDeleteColumn, onAddTask, onA
     const trimmed = draftTitle.trim();
     const realId = column.id.replace('group___', '');
     if (trimmed) {
+      if (trimmed === column.title && draftColor === column.color) {
+        setIsEditing(false);
+        return;
+      }
+      
       if (columnType === 'project') {
         editProject(realId, { name: trimmed, color: draftColor });
       } else if (columnType === 'assignee') {
         editAssignee(realId, { name: trimmed, color: draftColor });
       } else if (columnType === 'severity') {
         editSeverity(realId, { name: trimmed, color: draftColor });
-      } else if (trimmed !== column.title || draftColor !== column.color) {
+      } else {
         editColumn(realId, { title: trimmed, color: draftColor });
       }
     } else {
@@ -166,6 +175,18 @@ export function ColumnHeader({ column, cardCount, onDeleteColumn, onAddTask, onA
                     type="button"
                     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-fs-text-1 hover:bg-fs-surface-hover transition-colors cursor-pointer"
                     role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onAddTask();
+                    }}
+                  >
+                    <Plus size={13} className="text-fs-text-3" aria-hidden="true" />
+                    Create Task
+                  </button>
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-fs-text-1 hover:bg-fs-surface-hover transition-colors cursor-pointer"
+                    role="menuitem"
                     onClick={handleMenuEdit}
                   >
                     <Pencil size={13} className="text-fs-text-3" aria-hidden="true" />
@@ -181,12 +202,17 @@ export function ColumnHeader({ column, cardCount, onDeleteColumn, onAddTask, onA
                       className="opacity-0 w-0 h-0 absolute" 
                       value={draftColor}
                       onChange={(e) => {
-                        setDraftColor(e.target.value);
-                        const realId = column.id.replace('group___', '');
-                        if (columnType === 'project') editProject(realId, { color: e.target.value });
-                        else if (columnType === 'assignee') editAssignee(realId, { color: e.target.value });
-                        else if (columnType === 'severity') editSeverity(realId, { color: e.target.value });
-                        else editColumn(realId, { color: e.target.value });
+                        const newColor = e.target.value;
+                        setDraftColor(newColor);
+                        if (window.columnColorTimeout) clearTimeout(window.columnColorTimeout);
+                        window.columnColorTimeout = setTimeout(() => {
+                          if (newColor === column.color) return;
+                          const realId = column.id.replace('group___', '');
+                          if (columnType === 'project') editProject(realId, { color: newColor });
+                          else if (columnType === 'assignee') editAssignee(realId, { color: newColor });
+                          else if (columnType === 'severity') editSeverity(realId, { color: newColor });
+                          else editColumn(realId, { color: newColor });
+                        }, 300);
                       }}
                     />
                   </label>

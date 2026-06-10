@@ -124,7 +124,7 @@ export function CardDetailPanel({ cardId }) {
 
       <div
         ref={panelRef}
-        className="fixed bottom-0 left-1/2 z-50 h-[480px] w-full max-w-2xl -translate-x-1/2 rounded-t-modal border border-b-0 border-fs-border-mid bg-fs-elevated shadow-overlay"
+        className="fixed top-1/2 left-1/2 z-50 h-[560px] max-h-[90vh] w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-xl border border-fs-border-mid bg-fs-elevated shadow-overlay flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="card-detail-title-label"
@@ -148,7 +148,7 @@ export function CardDetailPanel({ cardId }) {
         </div>
 
         {/* Body */}
-        <div className="flex h-[calc(480px-48px-56px)] flex-col gap-4 overflow-y-auto px-4 py-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
           {/* Title */}
           <div>
             <label htmlFor="card-detail-title" className="mb-1 block text-label text-fs-text-2">

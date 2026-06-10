@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useBoardActions } from '../../hooks/useBoardActions';
+import { useUIStore } from '../../store/uiStore';
 import { ColumnHeader } from './ColumnHeader';
 import { TaskCard } from './TaskCard';
 import { AddCardForm } from './AddCardForm';
@@ -13,6 +14,7 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
   const [isAddingCard, setIsAddingCard] = useState(false);
   const [deletingCardId, setDeletingCardId] = useState(null);
   const [isDeletingColumn, setIsDeletingColumn] = useState(false);
+  const setCreatingCardOptions = useUIStore((state) => state.setCreatingCardOptions);
 
   const { deleteCard, deleteColumn, deleteProject, archiveColumnTasks, duplicateColumn, duplicateProject, deleteAssignee, deleteSeverity } = useBoardActions();
 
@@ -35,8 +37,21 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
     }
   }, [deletingCardId, deleteCard]);
 
+  const realColumnId = column.id.includes('___') ? column.id.replace('group___', '') : column.id;
+
+  const handleAddTask = useCallback(() => {
+    if (isGroupMode) {
+      let options = {};
+      if (columnType === 'project') options.projectId = realColumnId;
+      if (columnType === 'assignee') options.assigneeId = realColumnId;
+      if (columnType === 'severity') options.priority = realColumnId;
+      setCreatingCardOptions(options);
+    } else {
+      setIsAddingCard(true);
+    }
+  }, [isGroupMode, columnType, realColumnId, setCreatingCardOptions]);
+
   const cardBeingDeleted = deletingCardId ? cards.find((c) => c.id === deletingCardId) : null;
-  const realColumnId = column.id.includes('___') ? column.id.split('___')[0] : column.id;
 
   return (
     <>
@@ -61,25 +76,28 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
               if (columnType === 'project') duplicateProject(realColId);
               else duplicateColumn(realColId);
             } : undefined}
-            onAddTask={() => setIsAddingCard(true)}
+            onAddTask={handleAddTask}
             onArchiveAll={() => archiveColumnTasks(realColumnId)}
             isGroupMode={isGroupMode}
             columnType={columnType}
           />
         </div>
 
-        <SortableContext items={column.cardIds || cards.map(c => c.id)} strategy={verticalListSortingStrategy}>
-          <div
-            className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-2"
-            role="list"
-            aria-label={`${column.title} cards`}
-          >
-            {cards.length === 0 && !isAddingCard && (
-              <div className="flex-1 flex items-center justify-center min-h-[120px] border-2 border-dashed border-fs-border/50 rounded-lg m-1 group cursor-pointer hover:border-fs-border-mid transition-colors" onClick={() => setIsAddingCard(true)}>
-                <div className="flex flex-col items-center gap-1.5 text-fs-text-3 group-hover:text-fs-text-2 transition-colors">
-                  <Plus size={16} />
-                  <span className="text-[12px] font-medium">Create Task</span>
+        <SortableContext id={column.id} items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+          <div className="flex flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden p-2">
+            {cards.length === 0 && (
+              <div className="flex flex-col items-center justify-center p-8 text-center border-2 border-dashed border-fs-border rounded-xl m-2 bg-fs-surface-hover/30">
+                <div className="w-12 h-12 rounded-full bg-fs-elevated border border-fs-border flex items-center justify-center mb-3 shadow-sm">
+                  <Plus size={20} className="text-fs-text-3" />
                 </div>
+                <p className="text-fs-text-2 text-sm font-medium mb-1">No tasks yet</p>
+                <p className="text-fs-text-3 text-xs mb-4">Get started by creating a new task</p>
+                <button 
+                  className="h-8 px-4 bg-fs-iris-400 hover:bg-fs-iris-600 text-white rounded-btn text-xs font-medium transition-colors shadow-sm"
+                  onClick={handleAddTask}
+                >
+                  Create Task
+                </button>
               </div>
             )}
 
@@ -88,21 +106,15 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
                 key={card.id}
                 card={card}
                 columnId={column.id}
-                tags={card.tagIds ? card.tagIds.map((tagId) => tags[tagId]).filter(Boolean) : []}
-                onDeleteRequest={() => {
-                  if (!card.description) {
-                    deleteCard(card.id);
-                  } else {
-                    setDeletingCardId(card.id);
-                  }
-                }}
+                tags={(card.tagIds || []).map((tId) => tags[tId]).filter(Boolean)}
+                onDeleteRequest={() => setDeletingCardId(card.id)}
               />
             ))}
 
             {isAddingCard && (() => {
               let addCardOptions = {};
               if (isGroupMode && columnType) {
-                const groupId = realColumnId; // realColumnId already has group___ stripped
+                const groupId = realColumnId; 
                 if (columnType === 'project') addCardOptions.projectId = groupId;
                 if (columnType === 'assignee') addCardOptions.assigneeId = groupId;
                 if (columnType === 'severity') addCardOptions.priority = groupId;
@@ -117,6 +129,19 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
             })()}
           </div>
         </SortableContext>
+
+        {!isAddingCard && (
+          <div className="border-t border-fs-border bg-fs-surface px-2 py-2">
+            <button
+              type="button"
+              className="mt-2 flex w-full items-center gap-2 rounded-btn p-2 text-[13px] font-medium text-fs-text-2 hover:bg-fs-surface-hover hover:text-fs-text-1"
+              onClick={handleAddTask}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Add Task
+            </button>
+          </div>
+        )}
       </article>
 
       <ConfirmModal
