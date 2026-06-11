@@ -148,9 +148,8 @@ FlowState operates entirely on the client side using Zustand and LocalStorage, e
 
 - React
 - Vite
-- React Router DOM
 - Zustand
-- Immer
+
 
 ### UI & Styling
 
@@ -166,8 +165,6 @@ FlowState operates entirely on the client side using Zustand and LocalStorage, e
 ### Utilities
 
 - date-fns
-- nanoid
-- clsx
 
 ### Storage
 
