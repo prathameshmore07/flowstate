@@ -12,7 +12,7 @@ export const useBoardStore = create()(
   devtools(
     subscribeWithSelector(
       immer((set) => ({
-        board: { id: '', name: '', cards: {}, columns: {}, projects: {}, members: {}, memberOrder: [], tags: {}, severities: {} },
+        board: { id: '', name: '', cards: {}, columns: {}, projects: {}, members: {}, memberOrder: [], tags: {}, severities: {}, columnOrder: [], projectOrder: [] },
 
         setBoard: (board) =>
           set((state) => {
