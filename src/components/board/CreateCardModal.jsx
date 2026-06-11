@@ -28,6 +28,13 @@ export function CreateCardModal({ options }) {
   const [isDirty, setIsDirty] = useState(false);
   const panelRef = useRef(null);
 
+  const existingTags = Array.from(
+    new Set(
+      Object.values(board.cards || {}).flatMap(card => card.tagIds || [])
+    )
+  ).sort();
+  const availableTags = existingTags.filter(tag => !selectedTagIds.includes(tag));
+
   const handleClose = useCallback(() => setCreatingCardOptions(null), [setCreatingCardOptions]);
 
   const handleSave = useCallback(() => {
@@ -390,6 +397,34 @@ export function CreateCardModal({ options }) {
                 onChange={(e) => setTagInputText(e.target.value)}
                 onKeyDown={handleTagKeyDown}
               />
+              {availableTags.length > 0 && (
+                <div className="mt-1.5">
+                  <span className="mb-2 block text-[10px] text-fs-text-3 font-mono uppercase tracking-wider">Existing Workspace Tags</span>
+                  <div className="flex flex-wrap gap-2">
+                    {availableTags.map((tagString) => {
+                      const { color, bg, border } = getStringColor(tagString);
+                      return (
+                        <button
+                          key={tagString}
+                          type="button"
+                          onClick={() => {
+                            setSelectedTagIds(prev => [...prev, tagString]);
+                            setIsDirty(true);
+                          }}
+                          className="rounded-tag border px-2 py-0.5 text-[11px] font-medium transition-transform hover:scale-105 cursor-pointer"
+                          style={{
+                            color: color,
+                            backgroundColor: bg,
+                            borderColor: border,
+                          }}
+                        >
+                          {tagString}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
