@@ -1209,6 +1209,56 @@ export function reconstructCommand(descriptor) {
       cmd.id = descriptor.id;
       return cmd;
     }
+    case 'ADD_ASSIGNEE': {
+      const cmd = new AddAssigneeCommand(descriptor.assigneeData, descriptor.assigneeId);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'EDIT_ASSIGNEE': {
+      const cmd = new EditAssigneeCommand(descriptor.assigneeId, descriptor.before, descriptor.after);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'DELETE_ASSIGNEE': {
+      const cmd = new DeleteAssigneeCommand({
+        assignee: descriptor.assignee,
+        fallbackAssigneeId: descriptor.fallbackAssigneeId,
+        sourceIndex: descriptor.sourceIndex,
+        affectedCards: descriptor.affectedCards,
+      });
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'MOVE_ASSIGNEE': {
+      const cmd = new MoveAssigneeCommand(descriptor.assigneeId, descriptor.fromIndex, descriptor.toIndex);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'ADD_SEVERITY': {
+      const cmd = new AddSeverityCommand(descriptor.severityData, descriptor.severityId);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'EDIT_SEVERITY': {
+      const cmd = new EditSeverityCommand(descriptor.severityId, descriptor.before, descriptor.after);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'DELETE_SEVERITY': {
+      const cmd = new DeleteSeverityCommand({
+        severity: descriptor.severity,
+        fallbackSeverityId: descriptor.fallbackSeverityId,
+        sourceIndex: descriptor.sourceIndex,
+        affectedCards: descriptor.affectedCards,
+      });
+      cmd.id = descriptor.id;
+      return cmd;
+    }
+    case 'MOVE_SEVERITY': {
+      const cmd = new MoveSeverityCommand(descriptor.severityId, descriptor.fromIndex, descriptor.toIndex);
+      cmd.id = descriptor.id;
+      return cmd;
+    }
     default:
       return null;
   }
