@@ -7,8 +7,9 @@ import { useUIStore } from '../../store/uiStore';
 import { useBoardStore } from '../../store/boardStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
 import { useUserStore } from '../../store/userStore';
+import { getStringColor } from '../../utils/colors';
 
-export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteRequest, isOverlay = false }) {
+export const TaskCard = memo(function TaskCard({ card, columnId, tags: propTags, onDeleteRequest, isOverlay = false }) {
   const [isHovered, setIsHovered] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [tagMenuOpen, setTagMenuOpen] = useState(false);
@@ -89,6 +90,7 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
   const assignee = board.members?.[card.assigneeId];
   const project = board.projects?.[card.projectId];
   const severity = board.severities?.[card.priority];
+  const tags = card.tagIds || [];
 
   return (
     <article
@@ -324,18 +326,22 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
       {/* Tags */}
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5" aria-label="Tags">
-          {tags.map((tag) => (
-            <span
-              key={tag.id}
-              className="rounded bg-fs-surface border px-1.5 py-0.5 text-[9px] font-medium transition-colors"
-              style={{
-                color: tag.color,
-                borderColor: `${tag.color}30`,
-              }}
-            >
-              {tag.label}
-            </span>
-          ))}
+          {tags.map((tagString) => {
+            const { color, bg, border } = getStringColor(tagString);
+            return (
+              <span
+                key={tagString}
+                className="rounded border px-1.5 py-0.5 text-[9px] font-medium transition-colors"
+                style={{
+                  color: color,
+                  backgroundColor: bg,
+                  borderColor: border,
+                }}
+              >
+                {tagString}
+              </span>
+            );
+          })}
         </div>
       )}
 

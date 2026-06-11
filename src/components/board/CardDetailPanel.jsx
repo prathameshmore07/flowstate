@@ -4,12 +4,11 @@ import { useBoardStore } from '../../store/boardStore';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
 import { useUserStore } from '../../store/userStore';
-
+import { getStringColor } from '../../utils/colors';
 
 export function CardDetailPanel({ cardId }) {
   const board = useBoardStore((state) => state.board);
   const card = board.cards[cardId];
-  const tags = board.tags;
   const setActiveCardId = useUIStore((state) => state.setActiveCardId);
   const { editCard, moveCard } = useBoardActions();
   const currentUser = useUserStore((state) => state.currentUser);
@@ -20,6 +19,7 @@ export function CardDetailPanel({ cardId }) {
   const [assigneeId, setAssigneeId] = useState('');
   const [projectId, setProjectId] = useState('');
   const [selectedTagIds, setSelectedTagIds] = useState([]);
+  const [tagInputText, setTagInputText] = useState('');
   const [columnId, setColumnId] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [estimatedHours, setEstimatedHours] = useState('');
@@ -111,12 +111,24 @@ export function CardDetailPanel({ cardId }) {
     return () => panel.removeEventListener('keydown', trapFocus);
   }, []);
 
-  const toggleTag = useCallback((tagId) => {
+  const removeTag = useCallback((tagToRemove) => {
     setSelectedTagIds((prev) => {
       setIsDirty(true);
-      return prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId];
+      return prev.filter((tag) => tag !== tagToRemove);
     });
   }, []);
+
+  const handleTagKeyDown = useCallback((e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const newTag = tagInputText.trim();
+      if (newTag && !selectedTagIds.includes(newTag)) {
+        setSelectedTagIds(prev => [...prev, newTag]);
+        setTagInputText('');
+        setIsDirty(true);
+      }
+    }
+  }, [tagInputText, selectedTagIds]);
 
   if (!card) return null;
 
@@ -350,34 +362,47 @@ export function CardDetailPanel({ cardId }) {
           </div>
 
           {/* Tags */}
-          {tagList.length > 0 && (
-            <div>
-              <span className="mb-1 block text-label text-fs-text-2">Tags</span>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Tag selection">
-                {tagList.map((tag) => {
-                  const selected = selectedTagIds.includes(tag.id);
-                  return (
-                    <button
-                      key={tag.id}
-                      type="button"
-                      className="rounded-tag border px-3 py-1 text-label transition-opacity"
-                      style={{
-                        color: tag.color,
-                        borderColor: selected ? tag.color : `${tag.color}40`,
-                        backgroundColor: selected ? `${tag.color}20` : `${tag.color}08`,
-                        opacity: selected ? 1 : 0.6,
-                      }}
-                      aria-pressed={selected}
-                      onClick={() => toggleTag(tag.id)}
-                    >
-                      {tag.label}
-                    </button>
-                  );
-                })}
-              </div>
+          <div>
+            <span className="mb-1 block text-label text-fs-text-2">Tags</span>
+            <div className="flex flex-col gap-2">
+              {selectedTagIds.length > 0 && (
+                <div className="flex flex-wrap gap-2" role="list" aria-label="Selected tags">
+                  {selectedTagIds.map((tagString) => {
+                    const { color, bg, border } = getStringColor(tagString);
+                    return (
+                      <span
+                        key={tagString}
+                        className="rounded-tag border px-2 py-0.5 text-[11px] font-medium flex items-center gap-1"
+                        style={{
+                          color: color,
+                          backgroundColor: bg,
+                          borderColor: border,
+                        }}
+                      >
+                        {tagString}
+                        <button
+                          type="button"
+                          onClick={() => removeTag(tagString)}
+                          className="hover:text-white transition-colors cursor-pointer p-0.5 -mr-1"
+                          aria-label={`Remove tag ${tagString}`}
+                        >
+                          <X size={10} />
+                        </button>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+              <input
+                type="text"
+                placeholder="Type a tag and press Enter"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none placeholder:text-fs-text-3"
+                value={tagInputText}
+                onChange={(e) => setTagInputText(e.target.value)}
+                onKeyDown={handleTagKeyDown}
+              />
             </div>
-          )}
-
+          </div>
           {/* Timestamps */}
           <div className="mt-auto border-t border-fs-border pt-3">
             <CardTimestamps card={card} />

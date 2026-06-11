@@ -1,9 +1,10 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardStore } from '../../store/boardStore';
 import { X, SlidersHorizontal, Lock } from 'lucide-react';
 import { useUserStore } from '../../store/userStore';
 import { showToast } from '../ui/Toast';
+import { getStringColor } from '../../utils/colors';
 
 export function FilterBar() {
   const isOpen = useUIStore((state) => state.filterBarOpen);
@@ -11,7 +12,14 @@ export function FilterBar() {
   const setFilters = useUIStore((state) => state.setFilters);
   const setLockedFeatureModalOpen = useUIStore((state) => state.setLockedFeatureModalOpen);
   const board = useBoardStore((state) => state.board);
-  const tagsList = Object.values(board.tags || {});
+
+  const tagsList = useMemo(() => {
+    const allTags = new Set();
+    Object.values(board.cards || {}).forEach((card) => {
+      (card.tagIds || []).forEach((tag) => allTags.add(tag));
+    });
+    return Array.from(allTags).sort();
+  }, [board.cards]);
 
   const { currentUser } = useUserStore();
   const isFree = currentUser?.plan === 'FREE';
@@ -136,13 +144,14 @@ export function FilterBar() {
           {tagsList.length === 0 ? (
             <span className="text-[10px] text-zinc-600 font-mono">No tags available</span>
           ) : (
-            tagsList.map((tag) => {
-              const isSelected = filters.tagIds?.includes(tag.id);
+            tagsList.map((tagString) => {
+              const isSelected = filters.tagIds?.includes(tagString);
+              const { color } = getStringColor(tagString);
               return (
                 <button
-                  key={tag.id}
+                  key={tagString}
                   type="button"
-                  onClick={() => handleTagToggle(tag.id)}
+                  onClick={() => handleTagToggle(tagString)}
                   className={`flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[10px] font-semibold transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#14B8A6]/15 text-white border border-[#14B8A6]/45'
@@ -151,9 +160,9 @@ export function FilterBar() {
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: tag.color }}
+                    style={{ backgroundColor: color }}
                   />
-                  <span>{tag.label}</span>
+                  <span>{tagString}</span>
                   {isSelected && <span className="text-[9px] ml-0.5">✓</span>}
                 </button>
               );

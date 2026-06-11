@@ -18,14 +18,14 @@ const PLAN_DATA = {
       { id: 'col_f3', title: 'Done', color: '#22c55e' }
     ],
     cards: [
-      { id: 'card_f1', title: 'Build Hero Section', columnId: 'col_f2', projectId: 'proj_f1', tagIds: ['tag_1'], priority: 'high', assigneeId: null },
-      { id: 'card_f2', title: 'Add Resume Download', columnId: 'col_f1', projectId: 'proj_f1', tagIds: ['tag_1'], priority: 'medium', assigneeId: null },
+      { id: 'card_f1', title: 'Build Hero Section', columnId: 'col_f2', projectId: 'proj_f1', tagIds: ['Frontend'], priority: 'high', assigneeId: null },
+      { id: 'card_f2', title: 'Add Resume Download', columnId: 'col_f1', projectId: 'proj_f1', tagIds: ['Frontend'], priority: 'medium', assigneeId: null },
       { id: 'card_f3', title: 'Deploy Portfolio', columnId: 'col_f1', projectId: 'proj_f1', tagIds: [], priority: 'urgent', assigneeId: null },
-      { id: 'card_f4', title: 'Solve Graph Problems', columnId: 'col_f2', projectId: 'proj_f2', tagIds: ['tag_2'], priority: 'high', assigneeId: null },
-      { id: 'card_f5', title: 'Practice Dynamic Programming', columnId: 'col_f1', projectId: 'proj_f2', tagIds: ['tag_2'], priority: 'medium', assigneeId: null },
-      { id: 'card_f6', title: 'Setup Tailwind CSS', columnId: 'col_f3', projectId: 'proj_f1', tagIds: ['tag_1'], priority: 'high', assigneeId: null },
+      { id: 'card_f4', title: 'Solve Graph Problems', columnId: 'col_f2', projectId: 'proj_f2', tagIds: ['Backend'], priority: 'high', assigneeId: null },
+      { id: 'card_f5', title: 'Practice Dynamic Programming', columnId: 'col_f1', projectId: 'proj_f2', tagIds: ['Backend'], priority: 'medium', assigneeId: null },
+      { id: 'card_f6', title: 'Setup Tailwind CSS', columnId: 'col_f3', projectId: 'proj_f1', tagIds: ['Frontend'], priority: 'high', assigneeId: null },
       { id: 'card_f7', title: 'Design Figma Mockups', columnId: 'col_f3', projectId: 'proj_f1', tagIds: [], priority: 'low', assigneeId: null },
-      { id: 'card_f8', title: 'Learn Dijkstra Algorithm', columnId: 'col_f3', projectId: 'proj_f2', tagIds: ['tag_2'], priority: 'medium', assigneeId: null }
+      { id: 'card_f8', title: 'Learn Dijkstra Algorithm', columnId: 'col_f3', projectId: 'proj_f2', tagIds: ['Backend'], priority: 'medium', assigneeId: null }
     ]
   },
   PREMIUM: {
@@ -52,7 +52,7 @@ const PLAN_DATA = {
         title: titles[i % titles.length] + ` - Part ${Math.floor(i/10) + 1}`,
         columnId: cId,
         projectId: pId,
-        tagIds: i % 2 === 0 ? ['tag_1'] : ['tag_2'],
+        tagIds: i % 2 === 0 ? ['Frontend'] : ['Backend'],
         priority: priorities[i % 4],
         assigneeId: assignees[i % 3]
       };

@@ -12,7 +12,7 @@ export const useBoardStore = create()(
   devtools(
     subscribeWithSelector(
       immer((set) => ({
-        board: createInitialBoard(),
+        board: { id: '', name: '', cards: {}, columns: {}, projects: {}, members: {}, memberOrder: [], tags: {}, severities: {} },
 
         setBoard: (board) =>
           set((state) => {
@@ -38,6 +38,21 @@ export const useBoardStore = create()(
               }
             } else if (!board.projectOrder) {
               board.projectOrder = Object.keys(board.projects || {});
+            }
+
+            // Migrate old tags (tag_1, tag_2) to their string values
+            const oldTags = board.tags || {};
+            if (board.cards) {
+              Object.values(board.cards).forEach((card) => {
+                if (card.tagIds) {
+                  card.tagIds = card.tagIds.map((tagId) => {
+                    if (oldTags[tagId]) {
+                      return oldTags[tagId].label;
+                    }
+                    return tagId;
+                  });
+                }
+              });
             }
 
             state.board = board;

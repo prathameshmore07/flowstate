@@ -85,7 +85,7 @@ const getStoredBoardsList = () => {
       const users = getStoredUsers();
       const vikram = users['usr_vikram'];
       vikramBoards.forEach(item => {
-        const board = createInitialBoard(false, vikram);
+        const board = { id: '', name: '', cards: {}, columns: {}, projects: {}, members: {}, memberOrder: [], tags: {}, severities: {} };
         board.id = item.id;
         board.name = item.name;
         localStorage.setItem(`flowstate_board_data_${item.id}`, JSON.stringify(board));
@@ -241,6 +241,8 @@ export const useUserStore = create((set, get) => ({
     const nextUsers = { ...users, [currentUser.id]: updatedUser };
     localStorage.setItem('flowstate_current_user_v4', JSON.stringify(updatedUser));
     localStorage.setItem('flowstate_users_v4', JSON.stringify(nextUsers));
+    
+    // Explicitly update user store state without triggering a board reload
     set({ currentUser: updatedUser, users: nextUsers });
   },
 
