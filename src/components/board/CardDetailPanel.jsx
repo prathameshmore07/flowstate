@@ -132,8 +132,6 @@ export function CardDetailPanel({ cardId }) {
 
   if (!card) return null;
 
-  const tagList = Object.values(tags);
-
   return (
     <>
       <div
