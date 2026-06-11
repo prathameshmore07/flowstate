@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Lock } from 'lucide-react';
 import { useBoardStore } from '../../store/boardStore';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
+import { useUserStore } from '../../store/userStore';
 
 export function CreateCardPanel({ options }) {
   const board = useBoardStore((state) => state.board);
   const tags = board.tags;
   const setCreatingCardOptions = useUIStore((state) => state.setCreatingCardOptions);
+  const setUpgradeModalOpen = useUIStore((state) => state.setUpgradeModalOpen);
+  const setUpgradeTargetTier = useUIStore((state) => state.setUpgradeTargetTier);
   const { addCard } = useBoardActions();
+  const currentUser = useUserStore((state) => state.currentUser);
+  const isFreePlan = currentUser?.plan === 'FREE';
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -196,29 +201,50 @@ export function CreateCardPanel({ options }) {
 
           {/* Assignee */}
           <div>
-            <label htmlFor="create-card-assignee" className="mb-1 block text-label text-fs-text-2">
-              Assignee
-            </label>
-            <select
-              id="create-card-assignee"
-              className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
-              value={assigneeId}
-              onChange={(e) => {
-                setAssigneeId(e.target.value);
-                setIsDirty(true);
-              }}
-            >
-              <option value="" className="bg-[#0D0D0D] text-white">Unassigned</option>
-              {board.memberOrder?.map((mid) => {
-                const m = board.members[mid];
-                if (!m) return null;
-                return (
-                  <option key={m.id} value={m.id} className="bg-[#0D0D0D] text-white">
-                    {m.name}
-                  </option>
-                );
-              })}
-            </select>
+            <div className="flex items-center justify-between mb-1">
+              <label htmlFor="create-card-assignee" className="block text-label text-fs-text-2">
+                Assignee
+              </label>
+              {isFreePlan && <Lock size={12} className="text-fs-text-3" aria-hidden="true" />}
+            </div>
+            {isFreePlan ? (
+              <button
+                type="button"
+                className="flex items-center justify-between h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-3 opacity-60 cursor-not-allowed text-left focus:outline-none"
+                onClick={() => {
+                  setUpgradeTargetTier('PREMIUM');
+                  setUpgradeModalOpen(true);
+                }}
+              >
+                <span>Unassigned</span>
+              </button>
+            ) : (
+              <select
+                id="create-card-assignee"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+                value={assigneeId}
+                onChange={(e) => {
+                  setAssigneeId(e.target.value);
+                  setIsDirty(true);
+                }}
+              >
+                <option value="" className="bg-[#0D0D0D] text-white">Unassigned</option>
+                {(() => {
+                  let activeMembers = board.memberOrder?.map(id => board.members[id]).filter(Boolean) || [];
+                  if (currentUser && !activeMembers.some(m => m.id === currentUser.id)) {
+                    activeMembers = [
+                      { id: currentUser.id, name: currentUser.name },
+                      ...activeMembers
+                    ];
+                  }
+                  return activeMembers.map((m) => (
+                    <option key={m.id} value={m.id} className="bg-[#0D0D0D] text-white">
+                      {m.name}
+                    </option>
+                  ));
+                })()}
+              </select>
+            )}
           </div>
 
           {/* Project */}

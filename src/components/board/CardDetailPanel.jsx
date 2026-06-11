@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useBoardStore } from '../../store/boardStore';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
+import { useUserStore } from '../../store/userStore';
 
 
 export function CardDetailPanel({ cardId }) {
@@ -11,6 +12,7 @@ export function CardDetailPanel({ cardId }) {
   const tags = board.tags;
   const setActiveCardId = useUIStore((state) => state.setActiveCardId);
   const { editCard, moveCard } = useBoardActions();
+  const currentUser = useUserStore((state) => state.currentUser);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -236,15 +238,20 @@ export function CardDetailPanel({ cardId }) {
               }}
             >
               <option value="" className="bg-[#0D0D0D] text-white">Unassigned</option>
-              {board.memberOrder?.map((mid) => {
-                const m = board.members[mid];
-                if (!m) return null;
-                return (
+              {(() => {
+                let activeMembers = board.memberOrder?.map(id => board.members[id]).filter(Boolean) || [];
+                if (currentUser && !activeMembers.some(m => m.id === currentUser.id)) {
+                  activeMembers = [
+                    { id: currentUser.id, name: currentUser.name },
+                    ...activeMembers
+                  ];
+                }
+                return activeMembers.map((m) => (
                   <option key={m.id} value={m.id} className="bg-[#0D0D0D] text-white">
                     {m.name}
                   </option>
-                );
-              })}
+                ));
+              })()}
             </select>
           </div>
 

@@ -6,22 +6,53 @@ import { useUserStore } from '../../store/userStore';
 import { Button } from '../ui/button';
 import { showToast } from '../ui/Toast';
 
-const premiumBenefits = [
-  'Team Management',
-  'Assignee View',
-  'Severity View',
-  'Timeline Stack',
-  'Export & Import',
-  'Advanced Filters',
-];
-
-const proBenefits = [
-  'Unlimited Members',
-  'Unlimited Projects',
-  'Workspace Backups',
-  'Analytics',
-  'Priority Support',
-  'Enterprise Timeline',
+const pricingPlans = [
+  {
+    id: 'FREE',
+    name: 'Free',
+    price: '₹0/month',
+    description: 'Perfect for single project tracking and personal use.',
+    features: [
+      '1 Workspace Board',
+      'Standard Kanban view',
+      'Dynamic Undo/Redo',
+      'Local storage persistence',
+    ],
+    locked: [
+      'Locked themes',
+      'Locked priority filters',
+      'Locked Export / Import',
+    ],
+  },
+  {
+    id: 'PREMIUM',
+    name: 'Premium',
+    price: '₹299/month',
+    description: 'For power users needing multiple boards and custom styling.',
+    features: [
+      'Up to 5 Workspace Boards',
+      'Priority filters unlocked',
+      'Dark themes unlocked',
+      'JSON Export / Import',
+    ],
+    locked: [
+      'Full workspace backups locked',
+    ],
+    recommended: true,
+  },
+  {
+    id: 'PRO',
+    name: 'Pro',
+    price: '₹999/month',
+    description: 'For professionals requiring unlimited scale and backup robustness.',
+    features: [
+      'Unlimited Workspace Boards',
+      'Everything in Premium',
+      'Full Workspace backups',
+      'Advanced recovery',
+    ],
+    locked: [],
+  },
 ];
 
 export function UpgradeFlowModals() {
@@ -37,6 +68,7 @@ export function UpgradeFlowModals() {
     setSuccessModalOpen,
     setLockedFeatureModalOpen,
     setAuthRequiredModalOpen,
+    setUpgradeTargetTier,
   } = useUIStore();
 
   const { currentUser, updatePlan } = useUserStore();
@@ -44,14 +76,8 @@ export function UpgradeFlowModals() {
   const isProTarget = upgradeTargetTier === 'PRO';
   const targetPlanName = isProTarget ? 'Pro' : 'Premium';
   const price = isProTarget ? '₹999/month' : '₹299/month';
-  const benefits = isProTarget ? proBenefits : premiumBenefits;
-
   // Step 1: Upgrade Modal
   const closeUpgradeModal = () => setUpgradeModalOpen(false);
-  const handleContinueToCheckout = () => {
-    setUpgradeModalOpen(false);
-    setCheckoutModalOpen(true);
-  };
 
   // Step 2: Checkout Modal
   const [selectedMethod, setSelectedMethod] = useState('card');
@@ -106,9 +132,9 @@ export function UpgradeFlowModals() {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-fs-surface border border-fs-border rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col"
+              className="bg-fs-surface border border-fs-border rounded-xl shadow-2xl w-full max-w-5xl overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-6 border-b border-fs-border relative">
+              <div className="p-6 border-b border-fs-border relative shrink-0">
                 <button
                   onClick={closeUpgradeModal}
                   className="absolute top-4 right-4 text-fs-text-3 hover:text-fs-text-1 transition-colors"
@@ -119,46 +145,94 @@ export function UpgradeFlowModals() {
                   <Sparkles className="w-5 h-5 text-fs-iris-400" />
                   Upgrade FlowState
                 </h2>
+                <p className="text-sm text-fs-text-2 mt-1">Select a plan to unlock premium features and increase your limits.</p>
               </div>
 
-              <div className="p-6 space-y-6">
-                <div className="flex items-center justify-between text-sm">
-                  <div>
-                    <div className="text-fs-text-3 font-mono text-xs uppercase mb-1">Current Plan</div>
-                    <div className="font-semibold text-fs-text-1">{currentUser.plan || 'FREE'}</div>
-                  </div>
-                  <div className="text-fs-text-3">→</div>
-                  <div className="text-right">
-                    <div className="text-fs-text-3 font-mono text-xs uppercase mb-1">Upgrade To</div>
-                    <div className="font-semibold text-fs-iris-400">{upgradeTargetTier}</div>
-                  </div>
-                </div>
+              <div className="p-6 overflow-y-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {pricingPlans.map((plan) => {
+                    const isActive = currentUser.plan === plan.id;
+                    const PLAN_RANK = { FREE: 1, PREMIUM: 2, PRO: 3 };
+                    const currentRank = PLAN_RANK[currentUser?.plan] || 1;
+                    const targetRank = PLAN_RANK[plan.id];
+                    const isDowngrade = targetRank < currentRank;
+                    const isCurrent = targetRank === currentRank;
 
-                <div className="bg-fs-elevated border border-fs-border rounded-lg p-4 flex justify-between items-center">
-                  <div className="text-fs-text-2 text-sm font-semibold">Price</div>
-                  <div className="text-lg font-bold font-mono text-fs-text-1">{price}</div>
-                </div>
+                    return (
+                      <div
+                        key={plan.id}
+                        className={`relative rounded-xl border flex flex-col justify-between overflow-hidden bg-fs-elevated transition-all duration-200 ${
+                          plan.recommended && !isCurrent && !isDowngrade
+                            ? 'border-fs-iris-400 shadow-[0_0_15px_rgba(20,184,166,0.15)]'
+                            : 'border-fs-border'
+                        }`}
+                      >
+                        {plan.recommended && (
+                          <div className="absolute top-0 right-0 bg-gradient-to-l from-fs-iris-400 to-fs-iris-600 text-white font-mono font-bold text-[9px] uppercase tracking-widest px-3 py-1 rounded-bl-lg">
+                            Recommended
+                          </div>
+                        )}
 
-                <div>
-                  <div className="text-sm font-semibold text-fs-text-1 mb-3">Benefits unlocked:</div>
-                  <ul className="space-y-2">
-                    {benefits.map((b, i) => (
-                      <li key={i} className="flex items-center gap-2 text-sm text-fs-text-2">
-                        <Check className="w-4 h-4 text-fs-iris-400" />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+                        <div className="p-5 space-y-4">
+                          <div>
+                            <h3 className="text-lg font-bold">{plan.name}</h3>
+                            <div className="text-xl font-mono font-bold mt-1 text-fs-iris-400">{plan.price}</div>
+                            <p className="text-xs text-fs-text-2 mt-2 h-10 leading-normal">
+                              {plan.description}
+                            </p>
+                          </div>
 
-              <div className="p-4 border-t border-fs-border bg-fs-elevated flex justify-end gap-3">
-                <Button variant="ghost" onClick={closeUpgradeModal} className="text-fs-text-2 hover:text-fs-text-1 hover:bg-fs-surface">
-                  Cancel
-                </Button>
-                <Button onClick={handleContinueToCheckout} className="bg-fs-iris-500 hover:bg-fs-iris-600 text-white font-semibold">
-                  Continue
-                </Button>
+                          <div className="w-full h-px bg-fs-border" />
+
+                          <ul className="space-y-2 text-xs pt-2">
+                            {plan.features.map((feat, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-fs-text-1">
+                                <Check className="h-4 w-4 text-fs-iris-400 shrink-0 mt-0.5" />
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+
+                            {plan.locked.map((lock, idx) => (
+                              <li key={idx} className="flex items-start gap-2.5 text-fs-text-2">
+                                <Lock className="h-3.5 w-3.5 text-fs-text-3 shrink-0 mt-0.5" />
+                                <span className="italic">{lock}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="p-5 pt-0 mt-auto">
+                          {isDowngrade ? (
+                            <Button
+                              disabled
+                              className="w-full font-semibold rounded-lg h-9 transition-colors flex items-center justify-center gap-1.5 bg-fs-surface text-fs-text-3 border border-fs-border-mid cursor-not-allowed opacity-50"
+                            >
+                              Lower Tier
+                            </Button>
+                          ) : isCurrent ? (
+                            <Button
+                              disabled
+                              className="w-full font-semibold rounded-lg h-9 transition-colors flex items-center justify-center gap-1.5 bg-fs-surface text-fs-text-3 cursor-not-allowed border border-fs-border-mid"
+                            >
+                              Current Plan ✓
+                            </Button>
+                          ) : (
+                            <Button
+                              onClick={() => {
+                                setUpgradeTargetTier(plan.id);
+                                setUpgradeModalOpen(false);
+                                setCheckoutModalOpen(true);
+                              }}
+                              className="w-full font-semibold rounded-lg h-9 transition-colors flex items-center justify-center gap-1.5 bg-fs-iris-500 text-white hover:bg-fs-iris-600"
+                            >
+                              Select {plan.name}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </motion.div>
           </div>
@@ -347,7 +421,7 @@ export function UpgradeFlowModals() {
                   }
                   setUpgradeTargetTier('PREMIUM');
                   setUpgradeModalOpen(true);
-                }} className="bg-fs-iris-500 hover:bg-fs-iris-600 text-white font-semibold">
+                }} className="bg-teal-500 hover:bg-teal-600 text-white font-semibold">
                   Upgrade Now
                 </Button>
               </div>

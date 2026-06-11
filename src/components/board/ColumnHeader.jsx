@@ -192,15 +192,16 @@ export function ColumnHeader({ column, cardCount, onDeleteColumn, onAddTask, onA
                     <Pencil size={13} className="text-fs-text-3" aria-hidden="true" />
                     Rename
                   </button>
-                  <label className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-fs-text-1 hover:bg-fs-surface-hover transition-colors cursor-pointer">
+                  <label className="relative flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] text-fs-text-1 hover:bg-fs-surface-hover transition-colors cursor-pointer">
                     <span className="flex-1 flex items-center gap-2">
                       <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: draftColor }} />
                       Change {columnType === 'assignee' ? 'Avatar ' : ''}Color
                     </span>
                     <input 
                       type="color" 
-                      className="opacity-0 w-0 h-0 absolute" 
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" 
                       value={draftColor}
+                      onClick={(e) => e.stopPropagation()}
                       onChange={(e) => {
                         const newColor = e.target.value;
                         setDraftColor(newColor);

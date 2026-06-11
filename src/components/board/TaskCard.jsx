@@ -1,11 +1,12 @@
 import { memo, useCallback, useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Pencil, Trash2, MoreHorizontal, Tag, Copy, User } from 'lucide-react';
+import { Pencil, Trash2, MoreHorizontal, Tag, Copy, User, Lock } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardStore } from '../../store/boardStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
+import { useUserStore } from '../../store/userStore';
 
 export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteRequest, isOverlay = false }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -15,10 +16,15 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
   const [menuCoords, setMenuCoords] = useState(null);
 
   const setActiveCardId = useUIStore((state) => state.setActiveCardId);
+  const setUpgradeModalOpen = useUIStore((state) => state.setUpgradeModalOpen);
+  const setUpgradeTargetTier = useUIStore((state) => state.setUpgradeTargetTier);
   const cardDensity = useUIStore((state) => state.cardDensity || 'compact');
   const board = useBoardStore((state) => state.board);
   const allTags = board.tags || {};
   const { editCard, duplicateCard } = useBoardActions();
+  
+  const currentUser = useUserStore((state) => state.currentUser);
+  const isFreePlan = currentUser?.plan === 'FREE';
 
   const menuRef = useRef(null);
 
@@ -195,10 +201,20 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
 
               <button
                 type="button"
-                className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[12px] text-fs-text-1 hover:bg-fs-surface-hover transition-colors cursor-pointer mt-0.5"
+                className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[12px] mt-0.5 ${
+                  isFreePlan 
+                    ? 'text-fs-text-3 cursor-not-allowed opacity-60' 
+                    : 'text-fs-text-1 hover:bg-fs-surface-hover cursor-pointer'
+                }`}
                 role="menuitem"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (isFreePlan) {
+                    setUpgradeTargetTier('PREMIUM');
+                    setUpgradeModalOpen(true);
+                    setMenuOpen(false);
+                    return;
+                  }
                   setAssignMenuOpen(!assignMenuOpen);
                   setTagMenuOpen(false);
                 }}
@@ -207,7 +223,11 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
                   <User size={12} className="text-fs-text-3" aria-hidden="true" />
                   Assign To
                 </div>
-                <span className="text-[9px] text-fs-text-3">{assignMenuOpen ? '▼' : '▶'}</span>
+                {isFreePlan ? (
+                  <Lock size={10} className="text-fs-text-3" aria-hidden="true" />
+                ) : (
+                  <span className="text-[9px] text-fs-text-3">{assignMenuOpen ? '▼' : '▶'}</span>
+                )}
               </button>
 
               {assignMenuOpen && (
@@ -225,9 +245,19 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
                     <span>Unassigned</span>
                     {!card.assigneeId && <span className="text-[9px]">✓</span>}
                   </button>
-                  {board.memberOrder?.map((mid) => {
-                    const m = board.members[mid];
-                    if (!m) return null;
+                  {(() => {
+                    let activeMembers = board.memberOrder?.map(id => board.members[id]).filter(Boolean) || [];
+                    if (currentUser && !activeMembers.some(m => m.id === currentUser.id)) {
+                      activeMembers = [
+                        {
+                          id: currentUser.id,
+                          name: currentUser.name,
+                          color: '#14B8A6'
+                        },
+                        ...activeMembers
+                      ];
+                    }
+                    return activeMembers.map((m) => {
                     const isAssigned = card.assigneeId === m.id;
                     return (
                       <button
@@ -248,8 +278,9 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
                         {isAssigned && <span className="text-[9px]">✓</span>}
                       </button>
                     );
-                  })}
-                </div>
+                  });
+                })()}
+              </div>
               )}
 
               <div className="my-1 border-t border-fs-border" aria-hidden="true" />

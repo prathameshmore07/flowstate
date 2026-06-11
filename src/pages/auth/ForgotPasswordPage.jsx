@@ -24,7 +24,7 @@ export function ForgotPasswordPage() {
           <label className="text-sm font-medium leading-none" htmlFor="email">
             Email
           </label>
-          <Input id="email" type="email" placeholder="m@example.com" />
+          <Input id="email" type="email" placeholder="prathamesh@example.com" />
         </div>
       </CardContent>
       <CardFooter className="flex flex-col space-y-4">

@@ -1018,8 +1018,8 @@ export function LandingPage() {
               </div>
               <div className="pt-6 mt-8">
                 {!currentUser ? (
-                  <Button onClick={() => handleUpgradeClick('PREMIUM')} className="w-full bg-[#14B8A6] hover:bg-[#0D9488] text-black text-xs font-semibold h-9 rounded-lg">
-                    Sign In To Upgrade
+                  <Button asChild className="w-full bg-[#14B8A6] hover:bg-[#0D9488] text-black text-xs font-semibold h-9 rounded-lg">
+                    <Link to="/auth/signup">Sign In To Upgrade</Link>
                   </Button>
                 ) : currentUser.plan === 'PRO' ? (
                   <Button disabled className="w-full bg-fs-elevated border border-fs-border-mid text-fs-text-3 font-semibold h-9 rounded-lg opacity-50 cursor-not-allowed">
@@ -1075,8 +1075,8 @@ export function LandingPage() {
               </div>
               <div className="pt-6 mt-8">
                 {!currentUser ? (
-                  <Button onClick={() => handleUpgradeClick('PRO')} className="w-full bg-zinc-900 border border-[#1A1A1A] text-white hover:bg-zinc-800 text-xs font-semibold h-9 rounded-lg">
-                    Sign In To Upgrade
+                  <Button asChild className="w-full bg-zinc-900 border border-[#1A1A1A] text-white hover:bg-zinc-800 text-xs font-semibold h-9 rounded-lg">
+                    <Link to="/auth/signup">Sign In To Upgrade</Link>
                   </Button>
                 ) : currentUser.plan === 'PRO' ? (
                   <Button disabled className="w-full bg-fs-elevated border border-fs-border-mid text-fs-text-3 font-semibold h-9 rounded-lg cursor-not-allowed">

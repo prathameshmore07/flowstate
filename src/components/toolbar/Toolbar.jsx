@@ -93,9 +93,6 @@ export function Toolbar() {
 
   const { currentUser, boardsList, activeBoardId, switchBoard, logout } = useUserStore();
   const userBoards = boardsList.filter(b => b.ownerId === currentUser?.id);
-  const isFree = currentUser?.plan === 'FREE';
-  const isPremium = currentUser?.plan === 'PREMIUM';
-  const isPro = currentUser?.plan === 'PRO';
 
   const commandPaletteOpen = useUIStore((state) => state.commandPaletteOpen);
   const setCommandPaletteOpen = useUIStore((state) => state.setCommandPaletteOpen);
@@ -138,17 +135,7 @@ export function Toolbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [filterBarOpen, setFilterBarOpen]);
 
-  const handleExportBoardPdf = () => {
-    window.print();
-  };
 
-  const handleExportBoardPdfGated = () => {
-    if (isFree) {
-      showToast('Exporting Board to PDF is only available on Premium and Pro plans.', 'warning');
-      return;
-    }
-    handleExportBoardPdf();
-  };
 
 
   const handleResetWorkspace = () => {
@@ -372,25 +359,7 @@ export function Toolbar() {
                 </button>
               </div>
 
-              <div className="h-px bg-fs-border mx-2 my-0.5" />
-              
-              <div className="p-1">
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] text-zinc-400 hover:bg-[#1A1A1A] hover:text-white transition-colors cursor-pointer group"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleExportBoardPdfGated();
-                  }}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Download size={15} className="text-zinc-400 group-hover:text-white" />
-                    <span>Export Board PDF</span>
-                  </div>
-                  {isFree && <Lock size={12} className="text-[#14B8A6]" />}
-                </button>
 
-              </div>
 
               <div className="h-px bg-fs-border mx-2 my-0.5" />
 

@@ -17,6 +17,7 @@ import {
 import { useBoardStore } from '../../store/boardStore';
 import { useUIStore } from '../../store/uiStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
+import { useUserStore } from '../../store/userStore';
 import { ColumnWrapper } from './ColumnWrapper';
 import { AddColumnButton } from './AddColumnButton';
 import { AddProjectButton } from './AddProjectButton';
@@ -37,6 +38,7 @@ export function BoardStage() {
   const filters = useUIStore((state) => state.filters);
   const organizeBy = useUIStore((state) => state.organizeBy);
   const { moveCard, moveColumn, moveProject, moveAssignee, moveSeverity, editCard } = useBoardActions();
+  const currentUser = useUserStore((state) => state.currentUser);
 
   const [activeItem, setActiveItem] = useState(null);
 
@@ -243,8 +245,16 @@ export function BoardStage() {
     if (organizeBy === 'assignee') {
       const order = board.memberOrder || [];
       const members = board.members || {};
-      groups = order.map(id => {
-        const m = members[id];
+      
+      let activeMembers = order.map(id => members[id]).filter(Boolean);
+      if (currentUser && !activeMembers.some(m => m.id === currentUser.id)) {
+        activeMembers = [
+          { id: currentUser.id, name: currentUser.name, color: '#14B8A6' },
+          ...activeMembers
+        ];
+      }
+      
+      groups = activeMembers.map(m => {
         return { id: m.id, title: m.name, type: 'assignee', color: m.color || '#8B5CF6' };
       });
     } else if (organizeBy === 'severity') {

@@ -58,12 +58,12 @@ export function SignUpPage() {
           )}
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none" htmlFor="name">
-              Full Name
+              Full Name <span className="text-red-500">*</span>
             </label>
             <Input
               id="name"
               type="text"
-              placeholder="John Doe"
+              placeholder="Prathamesh More"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
@@ -71,12 +71,12 @@ export function SignUpPage() {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none" htmlFor="email">
-              Email
+              Email <span className="text-red-500">*</span>
             </label>
             <Input
               id="email"
               type="email"
-              placeholder="m@example.com"
+              placeholder="prathamesh@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -84,7 +84,7 @@ export function SignUpPage() {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none" htmlFor="password">
-              Password
+              Password <span className="text-red-500">*</span>
             </label>
             <Input
               id="password"
@@ -96,7 +96,7 @@ export function SignUpPage() {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium leading-none" htmlFor="confirm-password">
-              Confirm Password
+              Confirm Password <span className="text-red-500">*</span>
             </label>
             <Input
               id="confirm-password"

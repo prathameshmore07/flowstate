@@ -26,7 +26,21 @@ export function TeamManagementModal() {
 
   const membersMap = board?.members || {};
   const memberOrder = board?.memberOrder || [];
-  const members = memberOrder.map(id => membersMap[id]).filter(Boolean);
+  let members = memberOrder.map(id => membersMap[id]).filter(Boolean);
+  
+  // Defensively ensure the current user is always shown as the default account holder
+  if (currentUser && !members.some(m => m.id === currentUser.id)) {
+    members = [
+      {
+        id: currentUser.id,
+        name: currentUser.name,
+        email: currentUser.email,
+        avatar: currentUser.avatar,
+        role: 'Owner'
+      },
+      ...members
+    ];
+  }
   
   const memberCount = members.length;
   const limitReached = memberCount >= currentLimit;
@@ -153,7 +167,9 @@ export function TeamManagementModal() {
                       </div>
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[13px] font-semibold text-fs-text-1 truncate">{member.name}</span>
+                          <span className="text-[13px] font-semibold text-fs-text-1 truncate">
+                            {member.name} {currentUser?.id === member.id && <span className="text-fs-text-3 font-normal ml-1">(You)</span>}
+                          </span>
                           {member.role === 'Owner' && (
                             <span className="ml-1 rounded border border-[#14B8A6] bg-[#14B8A6]/10 px-1.5 py-0.5 text-[10px] font-bold text-[#14B8A6] tracking-wider uppercase">Owner</span>
                           )}
@@ -244,7 +260,7 @@ export function TeamManagementModal() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full h-9 bg-fs-surface border border-fs-border rounded-md px-3 text-[13px] text-fs-text-1 focus:outline-none focus:border-fs-iris-400"
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="e.g. Prathamesh More"
                     autoFocus
                   />
                 </div>
@@ -255,7 +271,7 @@ export function TeamManagementModal() {
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full h-9 bg-fs-surface border border-fs-border rounded-md px-3 text-[13px] text-fs-text-1 focus:outline-none focus:border-fs-iris-400"
-                    placeholder="rahul@example.com"
+                    placeholder="prathamesh@example.com"
                   />
                 </div>
                 {editingId && (
