@@ -320,7 +320,7 @@ export const useUserStore = create((set, get) => ({
     if (!activeBoardId) return;
 
     const board = useBoardStore.getState().board;
-    const { nodes, currentNodeId } = useHistoryStore.getState();
+    const { nodes, currentNodeId, baseBoard } = useHistoryStore.getState();
 
     // Strip snapshot fields before persistence to prevent localStorage quota issues
     const strippedNodes = {};
@@ -341,7 +341,7 @@ export const useUserStore = create((set, get) => ({
     localStorage.setItem(`flowstate_board_data_${activeBoardId}`, JSON.stringify(board));
     localStorage.setItem(
       `flowstate_history_data_${activeBoardId}`,
-      JSON.stringify({ nodes: strippedNodes, currentNodeId })
+      JSON.stringify({ nodes: strippedNodes, currentNodeId, baseBoard })
     );
   },
 
@@ -357,15 +357,22 @@ export const useUserStore = create((set, get) => ({
         useBoardStore.getState().setBoard(board);
 
         if (historyRaw) {
-          const { nodes, currentNodeId } = JSON.parse(historyRaw);
+          const { nodes, currentNodeId, baseBoard } = JSON.parse(historyRaw);
           useHistoryStore.getState().restoreTree(nodes || {}, currentNodeId || null);
           historyEngine.reconstructFromDescriptors(nodes || {});
           
-          if (currentNodeId) {
-            // Seek will restore the snapshots cache in engine
-            historyEngine.goToSnapshotNode(currentNodeId);
+          if (baseBoard) {
+            useHistoryStore.getState().setBaseBoard(baseBoard);
+            if (currentNodeId) {
+              // Seek will restore the snapshots cache in engine
+              historyEngine.goToSnapshotNode(currentNodeId);
+            }
           } else {
+            // Fallback for older data without persisted baseBoard to prevent corruption:
+            // Treat the current board as the new source of truth and clear history.
+            useHistoryStore.getState().reset();
             useHistoryStore.getState().setBaseBoard(board);
+            setTimeout(() => useUserStore.getState().saveActiveBoardData(), 0);
           }
         } else {
           useHistoryStore.getState().reset();
