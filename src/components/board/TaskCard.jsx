@@ -1,6 +1,6 @@
 import { memo, useCallback, useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Pencil, Trash2, MoreHorizontal, Tag, Copy, User, Lock } from 'lucide-react';
+import { Pencil, Trash2, MoreHorizontal, Tag, Copy, User, Lock, Calendar, Clock } from 'lucide-react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useUIStore } from '../../store/uiStore';
@@ -371,6 +371,24 @@ export const TaskCard = memo(function TaskCard({ card, columnId, tags, onDeleteR
           </>
         )}
       </div>
+
+      {/* Due Date & Hours */}
+      {(card.dueDate || card.estimatedHours) && (
+        <div className="flex items-center gap-3 mt-1.5 text-[11px] text-fs-text-3 font-medium">
+          {card.dueDate && (
+            <div className="flex items-center gap-1 bg-fs-surface px-1.5 py-0.5 rounded border border-fs-border">
+              <Calendar size={10} className="text-fs-text-2" />
+              <span>{new Date(card.dueDate).toLocaleDateString()}</span>
+            </div>
+          )}
+          {card.estimatedHours && (
+            <div className="flex items-center gap-1 bg-fs-surface px-1.5 py-0.5 rounded border border-fs-border">
+              <Clock size={10} className="text-fs-text-2" />
+              <span>{card.estimatedHours}h</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Updated Date */}
       <p className="text-[9px] font-mono text-fs-text-3 mt-1">

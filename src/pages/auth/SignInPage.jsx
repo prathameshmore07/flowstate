@@ -51,7 +51,7 @@ export function SignInPage() {
               className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               htmlFor="email"
             >
-              Email
+              Email <span className="text-red-500">*</span>
             </label>
             <Input
               id="email"
@@ -68,7 +68,7 @@ export function SignInPage() {
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                 htmlFor="password"
               >
-                Password
+                Password <span className="text-red-500">*</span>
               </label>
               <Link to="/auth/forgot-password" className="text-sm text-primary hover:underline">
                 Forgot password?

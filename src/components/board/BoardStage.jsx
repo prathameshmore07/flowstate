@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { CreateCardPanel } from './CreateCardPanel';
+import { CreateCardModal } from './CreateCardModal';
 import {
   DndContext,
   DragOverlay,
@@ -344,7 +344,7 @@ export function BoardStage() {
       </DragOverlay>
 
       {activeCardId && board.cards[activeCardId] && <CardDetailPanel cardId={activeCardId} />}
-      {creatingCardOptions && <CreateCardPanel options={creatingCardOptions} />}
+      {creatingCardOptions && <CreateCardModal options={creatingCardOptions} />}
     </DndContext>
   );
 }

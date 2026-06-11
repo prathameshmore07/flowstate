@@ -21,6 +21,8 @@ export function CardDetailPanel({ cardId }) {
   const [projectId, setProjectId] = useState('');
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [columnId, setColumnId] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [estimatedHours, setEstimatedHours] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const panelRef = useRef(null);
 
@@ -33,6 +35,8 @@ export function CardDetailPanel({ cardId }) {
       setProjectId(card.projectId || board.projectOrder?.[0] || '');
       setSelectedTagIds([...card.tagIds]);
       setColumnId(card.columnId);
+      setDueDate(card.dueDate || '');
+      setEstimatedHours(card.estimatedHours || '');
       setIsDirty(false);
     }
   }, [card, board.projectOrder]);
@@ -61,9 +65,11 @@ export function CardDetailPanel({ cardId }) {
       assigneeId: assigneeId || undefined,
       projectId: projectId || undefined,
       tagIds: selectedTagIds,
+      dueDate: dueDate || undefined,
+      estimatedHours: estimatedHours ? Number(estimatedHours) : undefined,
     });
     setIsDirty(false);
-  }, [card, cardId, editCard, moveCard, title, description, priority, assigneeId, projectId, selectedTagIds, columnId, board]);
+  }, [card, cardId, editCard, moveCard, title, description, priority, assigneeId, projectId, selectedTagIds, columnId, dueDate, estimatedHours, board]);
 
   const handleSaveAndClose = useCallback(() => {
     if (isDirty) handleSave();
@@ -304,6 +310,43 @@ export function CardDetailPanel({ cardId }) {
                 );
               })}
             </select>
+          </div>
+
+          {/* Due Date & Estimated Hours */}
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label htmlFor="edit-card-due-date" className="mb-1 block text-label text-fs-text-2">
+                Due Date
+              </label>
+              <input
+                id="edit-card-due-date"
+                type="date"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+                value={dueDate}
+                onChange={(e) => {
+                  setDueDate(e.target.value);
+                  setIsDirty(true);
+                }}
+              />
+            </div>
+            <div className="flex-1">
+              <label htmlFor="edit-card-estimated-hours" className="mb-1 block text-label text-fs-text-2">
+                Estimated Hours
+              </label>
+              <input
+                id="edit-card-estimated-hours"
+                type="number"
+                min="0"
+                step="0.5"
+                placeholder="e.g. 2.5"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none placeholder:text-fs-text-3"
+                value={estimatedHours}
+                onChange={(e) => {
+                  setEstimatedHours(e.target.value);
+                  setIsDirty(true);
+                }}
+              />
+            </div>
           </div>
 
           {/* Tags */}

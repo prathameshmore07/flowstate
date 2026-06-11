@@ -63,6 +63,10 @@ export const useBoardStore = create()(
               description: draft.description,
               tagIds: draft.tagIds,
               priority: draft.priority,
+              projectId: draft.projectId,
+              assigneeId: draft.assigneeId,
+              dueDate: draft.dueDate,
+              estimatedHours: draft.estimatedHours,
               createdAt: now,
               updatedAt: now,
             };
@@ -80,6 +84,10 @@ export const useBoardStore = create()(
             if (patch.description !== undefined) card.description = patch.description;
             if (patch.tagIds !== undefined) card.tagIds = patch.tagIds;
             if (patch.priority !== undefined) card.priority = patch.priority;
+            if (patch.projectId !== undefined) card.projectId = patch.projectId;
+            if (patch.assigneeId !== undefined) card.assigneeId = patch.assigneeId;
+            if (patch.dueDate !== undefined) card.dueDate = patch.dueDate;
+            if (patch.estimatedHours !== undefined) card.estimatedHours = patch.estimatedHours;
             card.updatedAt = Date.now();
             state.board.updatedAt = Date.now();
           }),

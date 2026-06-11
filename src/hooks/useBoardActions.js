@@ -58,11 +58,13 @@ export function useBoardActions() {
         targetColumnId,
         { 
           title, 
-          description: '', 
-          tagIds: [], 
+          description: options.description || '', 
+          tagIds: options.tagIds || [], 
           priority: targetPriority, 
           projectId: targetProjectId,
-          assigneeId: targetAssigneeId
+          assigneeId: targetAssigneeId,
+          dueDate: options.dueDate || undefined,
+          estimatedHours: options.estimatedHours || undefined
         },
         cardId,
       );

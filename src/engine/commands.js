@@ -45,6 +45,8 @@ export class AddCardCommand {
       priority: this.cardData.priority || 'medium',
       projectId: this.cardData.projectId,
       assigneeId: this.cardData.assigneeId,
+      dueDate: this.cardData.dueDate,
+      estimatedHours: this.cardData.estimatedHours,
       createdAt: now,
       updatedAt: now,
     };

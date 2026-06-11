@@ -254,24 +254,26 @@ export function TeamManagementModal() {
               
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-fs-text-2 mb-1.5">Full Name</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-fs-text-2 mb-1.5">Full Name <span className="text-fs-danger">*</span></label>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full h-9 bg-fs-surface border border-fs-border rounded-md px-3 text-[13px] text-fs-text-1 focus:outline-none focus:border-fs-iris-400"
                     placeholder="e.g. Prathamesh More"
+                    required
                     autoFocus
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-fs-text-2 mb-1.5">Email Address</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-fs-text-2 mb-1.5">Email Address <span className="text-fs-danger">*</span></label>
                   <input
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full h-9 bg-fs-surface border border-fs-border rounded-md px-3 text-[13px] text-fs-text-1 focus:outline-none focus:border-fs-iris-400"
                     placeholder="prathamesh@example.com"
+                    required
                   />
                 </div>
                 {editingId && (

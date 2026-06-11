@@ -6,12 +6,10 @@ import { useBoardActions } from '../../hooks/useBoardActions';
 import { useUIStore } from '../../store/uiStore';
 import { ColumnHeader } from './ColumnHeader';
 import { TaskCard } from './TaskCard';
-import { AddCardForm } from './AddCardForm';
 import { ConfirmModal } from '../modals/ConfirmModal';
 import { DeleteEntityModal } from '../modals/DeleteEntityModal';
 
 export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, isGroupMode, columnType }) {
-  const [isAddingCard, setIsAddingCard] = useState(false);
   const [deletingCardId, setDeletingCardId] = useState(null);
   const [isDeletingColumn, setIsDeletingColumn] = useState(false);
   const setCreatingCardOptions = useUIStore((state) => state.setCreatingCardOptions);
@@ -40,15 +38,15 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
   const realColumnId = column.id.includes('___') ? column.id.replace('group___', '') : column.id;
 
   const handleAddTask = useCallback(() => {
-    if (isGroupMode) {
-      let options = {};
+    let options = {};
+    if (isGroupMode && columnType) {
       if (columnType === 'project') options.projectId = realColumnId;
       if (columnType === 'assignee') options.assigneeId = realColumnId;
       if (columnType === 'severity') options.priority = realColumnId;
-      setCreatingCardOptions(options);
     } else {
-      setIsAddingCard(true);
+      options.columnId = realColumnId;
     }
+    setCreatingCardOptions(options);
   }, [isGroupMode, columnType, realColumnId, setCreatingCardOptions]);
 
   const cardBeingDeleted = deletingCardId ? cards.find((c) => c.id === deletingCardId) : null;
@@ -111,27 +109,10 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
               />
             ))}
 
-            {isAddingCard && (() => {
-              let addCardOptions = {};
-              if (isGroupMode && columnType) {
-                const groupId = realColumnId; 
-                if (columnType === 'project') addCardOptions.projectId = groupId;
-                if (columnType === 'assignee') addCardOptions.assigneeId = groupId;
-                if (columnType === 'severity') addCardOptions.priority = groupId;
-              }
-              return (
-                <AddCardForm 
-                  columnId={isGroupMode ? undefined : realColumnId} 
-                  options={addCardOptions}
-                  onClose={() => setIsAddingCard(false)} 
-                />
-              );
-            })()}
           </div>
         </SortableContext>
 
-        {!isAddingCard && (
-          <div className="border-t border-fs-border bg-fs-surface px-2 py-2">
+        <div className="border-t border-fs-border bg-fs-surface px-2 py-2">
             <button
               type="button"
               className="mt-2 flex w-full items-center gap-2 rounded-btn p-2 text-[13px] font-medium text-fs-text-2 hover:bg-fs-surface-hover hover:text-fs-text-1"
@@ -141,7 +122,6 @@ export const ColumnWrapper = memo(function ColumnWrapper({ column, cards, tags, 
               Add Task
             </button>
           </div>
-        )}
       </article>
 
       <ConfirmModal

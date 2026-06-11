@@ -5,7 +5,7 @@ import { useUIStore } from '../../store/uiStore';
 import { useBoardActions } from '../../hooks/useBoardActions';
 import { useUserStore } from '../../store/userStore';
 
-export function CreateCardPanel({ options }) {
+export function CreateCardModal({ options }) {
   const board = useBoardStore((state) => state.board);
   const tags = board.tags;
   const setCreatingCardOptions = useUIStore((state) => state.setCreatingCardOptions);
@@ -22,6 +22,8 @@ export function CreateCardPanel({ options }) {
   const [projectId, setProjectId] = useState(options?.projectId || board.projectOrder?.[0] || '');
   const [selectedTagIds, setSelectedTagIds] = useState([]);
   const [columnId, setColumnId] = useState(options?.columnId || board.columnOrder?.[0] || '');
+  const [dueDate, setDueDate] = useState(options?.dueDate || '');
+  const [estimatedHours, setEstimatedHours] = useState(options?.estimatedHours || '');
   const [isDirty, setIsDirty] = useState(false);
   const panelRef = useRef(null);
 
@@ -37,10 +39,12 @@ export function CreateCardPanel({ options }) {
       assigneeId: assigneeId || undefined,
       projectId: projectId || undefined,
       tagIds: selectedTagIds,
+      dueDate: dueDate || undefined,
+      estimatedHours: estimatedHours ? Number(estimatedHours) : undefined,
     });
     
     setIsDirty(false);
-  }, [addCard, title, description, priority, assigneeId, projectId, selectedTagIds, columnId]);
+  }, [addCard, title, description, priority, assigneeId, projectId, selectedTagIds, columnId, dueDate, estimatedHours]);
 
   const handleSaveAndClose = useCallback(() => {
     if (isDirty) handleSave();
@@ -296,6 +300,43 @@ export function CreateCardPanel({ options }) {
                 );
               })}
             </select>
+          </div>
+
+          {/* Due Date & Estimated Hours */}
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <label htmlFor="create-card-due-date" className="mb-1 block text-label text-fs-text-2">
+                Due Date
+              </label>
+              <input
+                id="create-card-due-date"
+                type="date"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none"
+                value={dueDate}
+                onChange={(e) => {
+                  setDueDate(e.target.value);
+                  setIsDirty(true);
+                }}
+              />
+            </div>
+            <div className="flex-1">
+              <label htmlFor="create-card-estimated-hours" className="mb-1 block text-label text-fs-text-2">
+                Estimated Hours
+              </label>
+              <input
+                id="create-card-estimated-hours"
+                type="number"
+                min="0"
+                step="0.5"
+                placeholder="e.g. 2.5"
+                className="h-9 w-full rounded-btn border border-fs-border bg-fs-surface px-3 text-[13px] text-fs-text-1 focus:border-fs-iris-400 focus:outline-none placeholder:text-fs-text-3"
+                value={estimatedHours}
+                onChange={(e) => {
+                  setEstimatedHours(e.target.value);
+                  setIsDirty(true);
+                }}
+              />
+            </div>
           </div>
 
           {/* Tags */}
