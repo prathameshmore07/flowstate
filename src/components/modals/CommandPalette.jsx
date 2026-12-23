@@ -45,27 +45,13 @@ export function CommandPalette() {
 
   const handleClose = useCallback(() => {
     setOpen(false);
-    setQuery('');
+    setQuery '';
   }, [setOpen]);
 
-  // Sync focus and index on open
-  useEffect(() => {
-    if (isOpen) {
-      inputRef.current?.focus();
-      setSelectedIndex(0);
-      setQuery('');
-    }
-  }, [isOpen, setQuery]);
-
-  // Auto-focus and debounced search
+  // Focus input when palette opens
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus();
-      const handleInput = () => {
-        setSelectedIndex(0);
-      };
-      inputRef.current.addEventListener('input', handleInput);
-      return () => inputRef.current.removeEventListener('input', handleInput);
     }
   }, [isOpen]);
 
@@ -144,10 +130,10 @@ export function CommandPalette() {
 
   return (
     <>
-      {/* Search overlay - smaller, centered backdrop */}
+      {/* Search overlay - minimal backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 inset-y-0 top-32 bottom-0 left-0 right-0 mx-auto w-full max-w-md border-y border-[#1A1A1A] bg-black/40 backdrop-blur-md"
+          className="fixed top-14 bottom-0 left-0 right-0 mx-auto w-full max-w-lg border-0 bg-black/20 backdrop-blur-sm z-40"
           onClick={handleClose}
           aria-hidden="true"
         />
