@@ -48,7 +48,7 @@ export function CommandPalette() {
     setQuery('');
   }, [setOpen]);
 
-  // Focus input when palette opens
+  // Focus input when palette opens; prevent focus when closing
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus();
@@ -133,8 +133,13 @@ export function CommandPalette() {
       {/* Search overlay - minimal backdrop */}
       {isOpen && (
         <div
-          className="fixed top-14 bottom-0 left-0 right-0 mx-auto w-full max-w-lg border-0 bg-black/20 backdrop-blur-sm z-40"
-          onClick={handleClose}
+          className="fixed top-14 inset-y-0 left-0 right-0 mx-auto w-full max-w-lg border-0 bg-black/20 backdrop-blur-sm z-40"
+          onClick={(e) => {
+            // Only close if clicking outside the palette container
+            if (e.target === e.currentTarget) {
+              handleClose();
+            }
+          }}
           aria-hidden="true"
         />
       )}
@@ -159,6 +164,10 @@ export function CommandPalette() {
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
+            }}
+            onFocus={() => {
+              // Ensure palette stays open when input gains focus
+              setOpen(true);
             }}
           />
           <kbd className="px-2 py-0.5 bg-[#161618] border border-[#2D2D2D] rounded text-[9px] font-bold text-zinc-500 font-mono shadow-[0_1.5px_0_#000] select-none">
