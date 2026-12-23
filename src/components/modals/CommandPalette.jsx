@@ -45,7 +45,7 @@ export function CommandPalette() {
 
   const handleClose = useCallback(() => {
     setOpen(false);
-    setQuery '';
+    setQuery('');
   }, [setOpen]);
 
   // Focus input when palette opens
