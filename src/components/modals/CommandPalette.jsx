@@ -55,6 +55,18 @@ export function CommandPalette() {
       setSelectedIndex(0);
       setQuery('');
     }
+  }, [isOpen, setQuery]);
+
+  // Auto-focus and debounced search
+  useEffect(() => {
+    if (isOpen && inputRef.current) {
+      inputRef.current.focus();
+      const handleInput = () => {
+        setSelectedIndex(0);
+      };
+      inputRef.current.addEventListener('input', handleInput);
+      return () => inputRef.current.removeEventListener('input', handleInput);
+    }
   }, [isOpen]);
 
   // Construct search results
@@ -132,12 +144,14 @@ export function CommandPalette() {
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
+      {/* Search overlay - smaller, centered backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 inset-y-0 top-32 bottom-0 left-0 right-0 mx-auto w-full max-w-md border-y border-[#1A1A1A] bg-black/40 backdrop-blur-md"
+          onClick={handleClose}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Palette container */}
       <div
